@@ -59,28 +59,32 @@
   let replyCount = 0;
   let selectedRating = 0;
 
-  // Bersihkan elemen sisa jika ada duplikat di luar #navfloat
-  document.querySelectorAll("#rdmAiTrigger, #rdmNavMascot").forEach(function (el) {
-    if (!el.closest("#navfloat")) el.remove();
+  // 1. Bersihkan sisa tombol pemicu ganda yang berada di luar #navfloat (penyebab ikon pojok kiri bawah)
+  document.querySelectorAll("#rdmAiTrigger").forEach(function (el) {
+    if (!el.closest("#navfloat")) {
+      el.remove();
+    }
   });
 
-  // Suntikkan maskot ke dalam tombol tengah asli milik tema (#navfloat .navfloat-link.i-whatsapp.i-main)
-  const triggerBtn = document.querySelector("#navfloat .navfloat-link.i-whatsapp.i-main");
-  let navMascot = null;
+  // 2. Ambil tombol tengah asli milik tema (#navfloat .navfloat-link.i-whatsapp.i-main)
+  const mainNavBtn = document.querySelector("#navfloat .navfloat-link.i-whatsapp.i-main, #navfloat .navfloat-link.i-main");
+  let navMascot = document.querySelector("#navfloat #rdmNavMascot");
 
-  if (triggerBtn) {
-    triggerBtn.classList.add("rdm-mascot-ready", "notranslate");
-    triggerBtn.setAttribute("translate", "no");
-    triggerBtn.setAttribute("aria-label", "Buka Asisten AI Radamerta");
-    triggerBtn.setAttribute("title", "Tanya Asisten AI Radamerta");
-    triggerBtn.removeAttribute("data-bs-toggle");
-    triggerBtn.removeAttribute("data-bs-target");
+  // Suntikkan gambar maskot ke dalam tombol tengah asli tanpa merusak lingkaran progres bawaan tema
+  if (mainNavBtn) {
+    mainNavBtn.classList.add("rdm-mascot-ready");
+    mainNavBtn.removeAttribute("data-bs-toggle");
+    mainNavBtn.removeAttribute("data-bs-target");
+    mainNavBtn.setAttribute("aria-label", "Buka Asisten AI Radamerta");
+    mainNavBtn.setAttribute("title", "Tanya Asisten AI Radamerta");
 
-    navMascot = document.createElement("img");
-    navMascot.id = "rdmNavMascot";
-    navMascot.alt = "Maskot Asisten AI Radamerta";
-    navMascot.src = ASSISTANTS[currentIdx].img;
-    triggerBtn.appendChild(navMascot);
+    if (!navMascot) {
+      navMascot = document.createElement("img");
+      navMascot.id = "rdmNavMascot";
+      navMascot.alt = "Maskot Asisten AI Radamerta";
+      navMascot.src = ASSISTANTS[currentIdx].img;
+      mainNavBtn.appendChild(navMascot);
+    }
   }
 
   const chatBox = document.getElementById("rdmAiBox");
@@ -232,9 +236,9 @@
     if (totalScoreBadge) totalScoreBadge.classList.remove("show");
     if (reviewsWrap) reviewsWrap.classList.remove("show");
 
-    if (resetChat && msgContainer) {
+    if (resetChat) {
       clearSessionLocal();
-      msgContainer.innerHTML = "";
+      if (msgContainer) msgContainer.innerHTML = "";
       addAndSaveMessage(ast.greet, false, false);
     }
   }
@@ -283,13 +287,12 @@
     if (profileDot) profileDot.classList.remove("show");
   }
 
-  // Tangkap klik pada tombol tengah asli (capture: true) agar membuka Asisten AI & memblokir modal WA
-  if (triggerBtn) {
-    triggerBtn.addEventListener(
+  // Tangkap klik pada tombol tengah asli (#navfloat) sebelum skrip WA bawaan tema merespons
+  if (mainNavBtn) {
+    mainNavBtn.addEventListener(
       "click",
       function (e) {
         e.preventDefault();
-        e.stopPropagation();
         e.stopImmediatePropagation();
         if (chatBox && chatBox.classList.contains("active")) {
           minimizeChat();
@@ -319,7 +322,7 @@
     ) {
       confirmBox.remove();
     }
-    if (!chatBox.contains(e.target) && (!triggerBtn || !triggerBtn.contains(e.target))) {
+    if (!chatBox.contains(e.target) && (!mainNavBtn || !mainNavBtn.contains(e.target))) {
       minimizeChat();
     }
   });
@@ -640,12 +643,10 @@
 
   if (loadSessionFromLocal()) {
     updateAssistantUI(false);
-    if (msgContainer) {
-      msgContainer.innerHTML = "";
-      chatHistory.forEach(function (item) {
-        renderBubble(item.text, item.isUser, !item.isUser);
-      });
-    }
+    if (msgContainer) msgContainer.innerHTML = "";
+    chatHistory.forEach(function (item) {
+      renderBubble(item.text, item.isUser, !item.isUser);
+    });
   } else {
     updateAssistantUI(true);
   }
