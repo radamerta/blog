@@ -55,15 +55,16 @@ body{top:0 !important}
 #header-section .navbar-img{height:30px !important;width:auto !important;max-height:none !important;object-fit:contain !important;flex-shrink:0 !important}
 #header-section .brand-text{display:inline-block !important;font-size:1.22rem !important;font-weight:800 !important;line-height:1.1 !important;letter-spacing:0.4px !important;color:#ffffff !important;white-space:nowrap !important}
 @media(max-width:1279.98px){
-  #header-section{max-width:calc(100% - 135px)!important}
+  #header-section{max-width:calc(100% - 96px)!important}
   #header-section .navbar-img{height:28px !important}
   #header-section .brand-text{font-size:1.12rem !important}
+  #header .navbar-toggler{display:none !important}
 }
 @media(max-width:575.98px){
-  #header-section{max-width:calc(100% - 125px)!important}
-  #header-section .navbar-brand{gap:7px !important}
-  #header-section .navbar-img{height:24px !important}
-  #header-section .brand-text{font-size:0.98rem !important}
+  #header-section{max-width:calc(100% - 90px)!important}
+  #header-section .navbar-brand{gap:8px !important}
+  #header-section .navbar-img{height:25px !important}
+  #header-section .brand-text{font-size:1.02rem !important}
 }
 #header .navbar{padding-top:0.45rem !important;padding-bottom:0.45rem !important}
 @media(max-width:1279.98px){#header .navbar{padding-top:0.4rem !important;padding-bottom:0.4rem !important}}
@@ -90,7 +91,7 @@ small, .small, .post-info, .post-info span, .rm-topic-tag, .rm-topic-label{font-
 #article-content a:not(.btn):not(.rm-topic-tag), .post-body a:not(.btn):not(.rm-topic-tag){color:#1d4ed8 !important;text-decoration:underline !important;text-decoration-color:rgba(29, 78, 216, 0.35)!important;text-underline-offset:3px !important;text-decoration-thickness:1.5px !important;padding:1px 4px !important;margin:0 -2px !important;border-radius:4px !important;transition:all 0.18s ease !important}
 #article-content a:not(.btn):not(.rm-topic-tag):hover, .post-body a:not(.btn):not(.rm-topic-tag):hover{color:#0A2540 !important;background-color:rgba(245, 197, 24, 0.28)!important;text-decoration-color:#D98A1C !important;text-decoration-thickness:2px !important}
 
-/* Utilitas Header Baru: Dark/Light Mode & Pencarian di Sebelah Menu */
+/* Utilitas Header Baru: Dark/Light Mode & Pencarian */
 #translate-section .widget-content, .navbar-btn{display:inline-flex !important;align-items:center !important;gap:4px !important}
 .rm-header-icon{display:inline-flex !important;align-items:center !important;justify-content:center !important;width:34px !important;height:34px !important;padding:5px !important;color:#ffffff !important;background:transparent !important;border:1px solid transparent !important;border-radius:8px !important;cursor:pointer !important;transition:all 0.2s ease !important}
 .rm-header-icon:hover{background-color:rgba(255, 255, 255, 0.14)!important;border-color:rgba(245, 197, 24, 0.7)!important;color:#F5C518 !important;transform:translateY(-1px)!important}
@@ -103,10 +104,11 @@ small, .small, .post-info, .post-info span, .rm-topic-tag, .rm-topic-label{font-
   .navbar-btn{margin-left:10px !important}
 }
 
-/* Tombol Font & Bahasa di dalam Navfloat */
+/* Tombol Font, Bahasa & Back-to-Top di dalam Navfloat */
 #ra-translate-btn::before, #ra-translate-btn::after{content:none !important;display:none !important}
 #navfloat #ra-font-btn, #navfloat #ra-translate-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;visibility:visible !important;opacity:1 !important;margin:0 !important;padding:0 !important;background:transparent !important;border:none !important;cursor:pointer !important;position:relative !important;z-index:10 !important;transition:color 0.2s ease, transform 0.2s ease !important}
 #navfloat #ra-font-btn:hover, #navfloat #ra-translate-btn:hover{color:#F5C518 !important;transform:translateY(-1px)!important}
+#navfloat #ra-translate-btn svg{fill:currentColor !important}
 
 /* Popup Pilihan Gaya Huruf (Muncul ke Atas) */
 #radamerta-font-menu{position:fixed;width:210px;background-color:#162564;border:1px solid rgba(255, 255, 255, 0.16);border-radius:10px;box-shadow:0 -10px 28px rgba(8, 15, 48, 0.45);z-index:2147483647;display:none;flex-direction:column;overflow:hidden;backdrop-filter:blur(8px)}
@@ -121,17 +123,6 @@ small, .small, .post-info, .post-info span, .rm-topic-tag, .rm-topic-label{font-
 .radamerta-font-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0;color:currentColor}
 .radamerta-font-icon svg{width:18px;height:18px}
 .radamerta-font-sep{opacity:0.35;margin:0 8px}
-
-/* Floating Back-to-Top Mandiri (Khusus Desktop Pojok Kanan Bawah, Sembunyi di Mobile/Tablet) */
-.rm-floating-top{position:fixed !important;right:24px !important;bottom:24px !important;width:44px !important;height:44px !important;border-radius:50% !important;background-color:#162564 !important;color:#ffffff !important;border:1.5px solid rgba(245, 197, 24, 0.65) !important;box-shadow:0 8px 20px rgba(8, 15, 48, 0.35) !important;z-index:1045 !important;cursor:pointer !important;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background-color 0.2s ease, color 0.2s ease !important}
-.rm-floating-top.show,
-.rm-floating-top.active,
-.rm-floating-top.visible{opacity:1 !important;visibility:visible !important;transform:translateY(0) !important}
-.rm-floating-top:hover{background-color:#F5C518 !important;color:#0A2540 !important;transform:translateY(-2px) !important}
-.rm-floating-top .svg-icon{width:20px !important;height:20px !important;fill:currentColor !important}
-@media(max-width:1279.98px){
-  .rm-floating-top, .i-top{display:none !important;visibility:hidden !important;pointer-events:none !important}
-}
 
 /* Dukungan Menu Navigasi Melayang pada Halaman Statis Tanpa Header */
 @media(min-width:1280px){
