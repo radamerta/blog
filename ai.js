@@ -58,19 +58,18 @@
   let chatHistory = [];
   let replyCount = 0;
   let selectedRating = 0;
+  let hasActiveSession = false;
 
-  // 1. Bersihkan sisa tombol pemicu ganda yang berada di luar #navfloat (penyebab ikon pojok kiri bawah)
+  // Bersihkan sisa tombol pemicu ganda di luar #navfloat
   document.querySelectorAll("#rdmAiTrigger").forEach(function (el) {
     if (!el.closest("#navfloat")) {
       el.remove();
     }
   });
 
-  // 2. Ambil tombol tengah asli milik tema (#navfloat .navfloat-link.i-whatsapp.i-main)
   const mainNavBtn = document.querySelector("#navfloat .navfloat-link.i-whatsapp.i-main, #navfloat .navfloat-link.i-main");
   let navMascot = document.querySelector("#navfloat #rdmNavMascot");
 
-  // Suntikkan gambar maskot ke dalam tombol tengah asli tanpa merusak lingkaran progres bawaan tema
   if (mainNavBtn) {
     mainNavBtn.classList.add("rdm-mascot-ready");
     mainNavBtn.removeAttribute("data-bs-toggle");
@@ -118,6 +117,13 @@
   const reviewsWrap = document.getElementById("rdmReviewsWrap");
   const reviewsList = document.getElementById("rdmReviewsList");
 
+  // Sisipkan ikon lonceng ke dalam .rdm-profile-dot
+  if (profileDot) {
+    profileDot.innerHTML =
+      "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/></svg>";
+    profileDot.setAttribute("title", "Beri rating untuk asisten");
+  }
+
   function saveSessionToLocal() {
     try {
       localStorage.setItem(
@@ -142,6 +148,9 @@
         isManualOverride = Boolean(saved.isManualOverride);
         chatHistory = saved.chatHistory;
         replyCount = saved.replyCount || 0;
+        hasActiveSession = chatHistory.some(function (m) {
+          return m.isUser === true;
+        });
         return true;
       }
     } catch (e) {}
@@ -154,6 +163,7 @@
     } catch (e) {}
     chatHistory = [];
     replyCount = 0;
+    hasActiveSession = false;
     if (profileDot) profileDot.classList.remove("show");
   }
 
@@ -213,6 +223,7 @@
     const htmlContent = isHtml ? text : formatBotHtml(text);
     renderBubble(isUser ? text : htmlContent, isUser, !isUser);
     chatHistory.push({ text: isUser ? text : htmlContent, isUser: isUser });
+    if (isUser) hasActiveSession = true;
     saveSessionToLocal();
   }
 
@@ -260,8 +271,23 @@
     };
   }
 
+  // Poin 3: Pastikan posisi inline style desktop tidak mengunci tampilan mobile saat dibuka
+  function resetMobileBoxPosition() {
+    if (!chatBox) return;
+    if (window.innerWidth <= 767) {
+      chatBox.style.left = "";
+      chatBox.style.right = "";
+      chatBox.style.top = "";
+      chatBox.style.bottom = "";
+      chatBox.style.width = "";
+      chatBox.style.height = "";
+      chatBox.style.transform = "";
+    }
+  }
+
   function openChat() {
     if (!chatBox) return;
+    resetMobileBoxPosition();
     chatBox.classList.add("active");
     chatBox.setAttribute("aria-hidden", "false");
     document.body.classList.add("rdm-ai-active");
@@ -287,7 +313,6 @@
     if (profileDot) profileDot.classList.remove("show");
   }
 
-  // Tangkap klik pada tombol tengah asli (#navfloat) sebelum skrip WA bawaan tema merespons
   if (mainNavBtn) {
     mainNavBtn.addEventListener(
       "click",
@@ -327,6 +352,7 @@
     }
   });
 
+  // Poin 1 & Poin 5: Teks tombol jelas ("Ya, simpan", "Tidak, akhiri", "★ Rating") + penjelasan penyimpanan informatif
   if (closeBtn) {
     closeBtn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -341,11 +367,14 @@
       confirmDiv.id = "rdmConfirmBox";
       confirmDiv.className = "rdm-close-confirm";
       confirmDiv.innerHTML =
-        "<div>Apakah Anda ingin mengakhiri chat dan menyimpan riwayat percakapan ini?</div>" +
+        "<div><strong>Apakah Anda ingin mengakhiri chat dan menyimpan riwayat percakapan ini?</strong></div>" +
         "<div class='rdm-confirm-btns'>" +
-        "<button type='button' class='rdm-btn-sm rdm-btn-save' id='rdmYesSave'>Ya</button>" +
-        "<button type='button' class='rdm-btn-sm rdm-btn-clear' id='rdmNoClear'>Tidak</button>" +
+        "<button type='button' class='rdm-btn-sm rdm-btn-save' id='rdmYesSave'>Ya, simpan</button>" +
+        "<button type='button' class='rdm-btn-sm rdm-btn-clear' id='rdmNoClear'>Tidak, akhiri</button>" +
         "<button type='button' class='rdm-btn-sm rdm-btn-rate' id='rdmGoRate'>&#9733; Rating</button>" +
+        "</div>" +
+        "<div class='rdm-confirm-note'>" +
+        "Riwayat percakapan akan disimpan di penyimpanan lokal browser (<em>Local Storage</em>) jika Anda memilih <strong>Ya, simpan</strong> sehingga otomatis muncul kembali saat Anda mengunjungi situs ini lagi, atau dihapus permanen jika memilih <strong>Tidak, akhiri</strong> (serta dapat dibersihkan kapan saja melalui hapus cache/data situs browser)." +
         "</div>";
       msgContainer.appendChild(confirmDiv);
       msgContainer.scrollTop = msgContainer.scrollHeight;
@@ -387,8 +416,12 @@
     });
   }
 
+  // Poin 2: Perbaikan klik profil asisten agar tidak terblokir oleh setPointerCapture milik aiHeader
   let isDraggingFlag = false;
   if (profileTrigger) {
+    profileTrigger.addEventListener("pointerdown", function (e) {
+      e.stopPropagation();
+    });
     profileTrigger.addEventListener("click", function (e) {
       e.stopPropagation();
       if (isDraggingFlag) return;
@@ -409,6 +442,7 @@
     });
   }
 
+  // Fitur Geser Jendela (Desktop saja agar mobile tetap responsif penuh)
   if (aiHeader && chatBox) {
     let startX = 0,
       startY = 0,
@@ -417,7 +451,8 @@
       dragging = false;
 
     aiHeader.addEventListener("pointerdown", function (e) {
-      if (e.target.closest(".rdm-ai-actions")) return;
+      if (window.innerWidth <= 767) return;
+      if (e.target.closest(".rdm-ai-actions") || e.target.closest("#rdmProfileTrigger")) return;
       const rect = chatBox.getBoundingClientRect();
       chatBox.style.left = rect.left + "px";
       chatBox.style.top = rect.top + "px";
@@ -459,6 +494,7 @@
     aiHeader.addEventListener("pointercancel", stopDrag);
   }
 
+  // Fitur Ubah Ukuran Jendela (Desktop saja)
   if (resizeHandle && chatBox) {
     let rStartX = 0,
       rStartY = 0,
@@ -467,6 +503,7 @@
       resizing = false;
 
     resizeHandle.addEventListener("pointerdown", function (e) {
+      if (window.innerWidth <= 767) return;
       e.preventDefault();
       e.stopPropagation();
       const rect = chatBox.getBoundingClientRect();
@@ -504,6 +541,8 @@
     resizeHandle.addEventListener("pointerup", stopResize);
     resizeHandle.addEventListener("pointercancel", stopResize);
   }
+
+  window.addEventListener("resize", resetMobileBoxPosition);
 
   starBtns.forEach(function (btn) {
     btn.addEventListener("click", function (e) {
@@ -620,9 +659,10 @@
         if (data.reply) {
           replyCount++;
           let finalHtml = formatBotHtml(data.reply);
+          // Poin 6: Tampilkan ajakan rating & ikon lonceng bergetar pada balasan ke-1 dan ke-2
           if (replyCount === 1 || replyCount === 2) {
             finalHtml +=
-              "<p style='font-size:12px; color:#1d4ed8; margin-top:8px;'><em>Merasa terbantu? Klik foto profil " +
+              "<p style='font-size:12px; color:#1d4ed8; margin-top:8px;'><em>🔔 Merasa terbantu? Klik foto profil " +
               ast.name +
               " di atas untuk memberi rating dan masukan ya.</em></p>";
             if (profileDot) profileDot.classList.add("show");
@@ -641,12 +681,25 @@
     });
   }
 
+  // Poin 6 (Krusi): Deteksi tutup tab browser saat masih ada percakapan aktif yang terabaikan
+  window.addEventListener("beforeunload", function (e) {
+    if (hasActiveSession && chatHistory.length > 1) {
+      const msg = "Anda masih memiliki percakapan aktif dengan Asisten AI Radamerta. Yakin ingin menutup tab?";
+      e.preventDefault();
+      e.returnValue = msg;
+      return msg;
+    }
+  });
+
   if (loadSessionFromLocal()) {
     updateAssistantUI(false);
     if (msgContainer) msgContainer.innerHTML = "";
     chatHistory.forEach(function (item) {
       renderBubble(item.text, item.isUser, !item.isUser);
     });
+    if (replyCount === 1 || replyCount === 2) {
+      if (profileDot) profileDot.classList.add("show");
+    }
   } else {
     updateAssistantUI(true);
   }
