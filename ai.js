@@ -59,8 +59,30 @@
   let replyCount = 0;
   let selectedRating = 0;
 
-  const triggerBtn = document.getElementById("rdmAiTrigger");
-  const navMascot = document.getElementById("rdmNavMascot");
+  // Bersihkan elemen sisa jika ada duplikat di luar #navfloat
+  document.querySelectorAll("#rdmAiTrigger, #rdmNavMascot").forEach(function (el) {
+    if (!el.closest("#navfloat")) el.remove();
+  });
+
+  // Suntikkan maskot ke dalam tombol tengah asli milik tema (#navfloat .navfloat-link.i-whatsapp.i-main)
+  const triggerBtn = document.querySelector("#navfloat .navfloat-link.i-whatsapp.i-main");
+  let navMascot = null;
+
+  if (triggerBtn) {
+    triggerBtn.classList.add("rdm-mascot-ready", "notranslate");
+    triggerBtn.setAttribute("translate", "no");
+    triggerBtn.setAttribute("aria-label", "Buka Asisten AI Radamerta");
+    triggerBtn.setAttribute("title", "Tanya Asisten AI Radamerta");
+    triggerBtn.removeAttribute("data-bs-toggle");
+    triggerBtn.removeAttribute("data-bs-target");
+
+    navMascot = document.createElement("img");
+    navMascot.id = "rdmNavMascot";
+    navMascot.alt = "Maskot Asisten AI Radamerta";
+    navMascot.src = ASSISTANTS[currentIdx].img;
+    triggerBtn.appendChild(navMascot);
+  }
+
   const chatBox = document.getElementById("rdmAiBox");
   const aiHeader = document.getElementById("rdmAiHeader");
   const resizeHandle = document.getElementById("rdmResizeHandle");
@@ -131,21 +153,15 @@
     if (profileDot) profileDot.classList.remove("show");
   }
 
-  // Perbaikan Format Teks Bot: Memastikan spasi rapi di sekitar tanda kurung & tanda baca
   function formatBotHtml(rawText) {
     let clean = rawText
       .replace(/\*\*/g, "")
       .replace(/\*/g, "")
       .replace(/^#+\s*/gm, "")
-      // Tambahkan spasi sebelum tanda kurung buka '(' jika menempel dengan huruf/angka
       .replace(/([a-zA-Z0-9\u00C0-\u024F])\(/g, "$1 (")
-      // Tambahkan spasi setelah tanda kurung tutup ')' jika langsung diikuti huruf/angka
       .replace(/\)([a-zA-Z0-9\u00C0-\u024F])/g, ") $1")
-      // Tambahkan spasi setelah koma jika diikuti huruf (kecuali angka desimal/ribuan)
       .replace(/,([^\s0-9])/g, ", $1")
-      // Tambahkan spasi setelah titik jika diikuti huruf (menghindari singkatan/URL umum)
       .replace(/([a-z]{2,})\.([A-Za-z])/g, "$1. $2")
-      // Tambahkan spasi setelah tanda tanya, seru, dan titik dua/titik koma jika menempel huruf
       .replace(/([?!;])([a-zA-Z0-9\u00C0-\u024F])/g, "$1 $2")
       .replace(/:([a-zA-Z\u00C0-\u024F])/g, ": $1");
 
@@ -176,6 +192,7 @@
   }
 
   function renderBubble(content, isUser, isHtml) {
+    if (!msgContainer) return null;
     const div = document.createElement("div");
     div.className = "rdm-msg " + (isUser ? "user" : "bot");
     if (isHtml) {
@@ -215,7 +232,7 @@
     if (totalScoreBadge) totalScoreBadge.classList.remove("show");
     if (reviewsWrap) reviewsWrap.classList.remove("show");
 
-    if (resetChat) {
+    if (resetChat && msgContainer) {
       clearSessionLocal();
       msgContainer.innerHTML = "";
       addAndSaveMessage(ast.greet, false, false);
@@ -239,7 +256,6 @@
     };
   }
 
-  // Buka & Tutup Chat + Sinkronisasi Auto-Hide Menu Bawah (body.rdm-ai-active)
   function openChat() {
     if (!chatBox) return;
     chatBox.classList.add("active");
@@ -267,16 +283,22 @@
     if (profileDot) profileDot.classList.remove("show");
   }
 
+  // Tangkap klik pada tombol tengah asli (capture: true) agar membuka Asisten AI & memblokir modal WA
   if (triggerBtn) {
-    triggerBtn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (chatBox.classList.contains("active")) {
-        minimizeChat();
-      } else {
-        openChat();
-      }
-    });
+    triggerBtn.addEventListener(
+      "click",
+      function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if (chatBox && chatBox.classList.contains("active")) {
+          minimizeChat();
+        } else {
+          openChat();
+        }
+      },
+      true
+    );
   }
 
   if (minBtn) {
@@ -384,7 +406,6 @@
     });
   }
 
-  // Fitur Geser Jendela (Drag)
   if (aiHeader && chatBox) {
     let startX = 0,
       startY = 0,
@@ -435,7 +456,6 @@
     aiHeader.addEventListener("pointercancel", stopDrag);
   }
 
-  // Fitur Ubah Ukuran Jendela (Resize)
   if (resizeHandle && chatBox) {
     let rStartX = 0,
       rStartY = 0,
@@ -482,7 +502,6 @@
     resizeHandle.addEventListener("pointercancel", stopResize);
   }
 
-  // Sistem Rating & Ulasan
   starBtns.forEach(function (btn) {
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -551,7 +570,6 @@
     });
   }
 
-  // Pengiriman Pesan Chat ke Google Apps Script
   if (chatForm) {
     chatForm.addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -620,29 +638,14 @@
     });
   }
 
-  // Lingkaran Progres Gulir Halaman (Scroll Progress Ring)
-  const progCircle = document.querySelector("#rdmAiTrigger .svg-prog circle.prog");
-  const circumference = 2 * Math.PI * 44;
-
-  function updateScrollProgress() {
-    if (!progCircle) return;
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const pct = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
-    progCircle.style.strokeDashoffset = circumference - pct * circumference;
-  }
-
-  window.addEventListener("scroll", updateScrollProgress, { passive: true });
-  updateScrollProgress();
-
-  // CATATAN: Pencegat tombol .i-darkmode dihapus agar fitur Dark/Light Mode bawaan tema tetap berfungsi normal 100%!
-
   if (loadSessionFromLocal()) {
     updateAssistantUI(false);
-    msgContainer.innerHTML = "";
-    chatHistory.forEach(function (item) {
-      renderBubble(item.text, item.isUser, !item.isUser);
-    });
+    if (msgContainer) {
+      msgContainer.innerHTML = "";
+      chatHistory.forEach(function (item) {
+        renderBubble(item.text, item.isUser, !item.isUser);
+      });
+    }
   } else {
     updateAssistantUI(true);
   }
