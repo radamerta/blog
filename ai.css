@@ -1,65 +1,91 @@
-/* 1. Penyesuaian Tombol Maskot di Menu Bawah (#chat-btn bawaan tema) */
-#chat-btn.rdm-mascot-active {
+@keyframes rdmMascotStep {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-4px) rotate(-6deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-4px) rotate(6deg); }
+}
+
+@keyframes rdmPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.7; }
+}
+
+@keyframes rdmAuraSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rdmAvatarBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* 1. Tombol Maskot & Lingkaran Progres di Menu Bawah */
+.navfloat-link.i-main.rdm-mascot-trigger {
+  position: relative !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  width: 64px !important;
+  height: 64px !important;
   padding: 0 !important;
   overflow: visible !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
 }
 
-#chat-btn.rdm-mascot-active .rdm-mascot-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
+.navfloat-link.i-main.rdm-mascot-trigger::before,
+.navfloat-link.i-main.rdm-mascot-trigger::after {
+  display: none !important;
+}
+
+.navfloat-link.i-main.rdm-mascot-trigger .svg-prog {
+  position: absolute;
+  inset: -3px;
+  width: 70px;
+  height: 70px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.navfloat-link.i-main.rdm-mascot-trigger .svg-prog circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.navfloat-link.i-main.rdm-mascot-trigger .svg-prog circle.bg {
+  stroke: rgba(148, 163, 184, 0.25);
+}
+
+.navfloat-link.i-main.rdm-mascot-trigger .svg-prog circle.prog {
+  stroke: #2563eb;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 276.46;
+  transition: stroke-dashoffset 0.15s linear;
+}
+
+#rdmNavMascot {
   position: relative;
   z-index: 2;
-  animation: rdmMascotFloat 3.2s ease-in-out infinite;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  transform-origin: bottom center;
+  animation: rdmMascotStep 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
 }
 
-#chat-btn.rdm-mascot-active:hover .rdm-mascot-avatar {
-  animation-play-state: paused;
-  transform: scale(1.12);
+#rdmAiTrigger:hover #rdmNavMascot {
+  transform: scale(1.14);
 }
 
-@keyframes rdmMascotFloat {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-2.5px) scale(1.04);
-  }
-}
-
-/* Titik status online berdenyut (pulse) pada maskot menu bawah */
-#chat-btn.rdm-mascot-active::after {
-  content: "";
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  width: 9px;
-  height: 9px;
-  background-color: #10b981;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-  z-index: 3;
-  animation: rdmPulseRing 2s infinite;
-}
-
-@keyframes rdmPulseRing {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
-  }
-  70% {
-    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
-}
-
-/* Logika Auto-Hide Menu Bawah saat Chatbox Terbuka (seperti Chat WA Original) */
-body.rdm-ai-active .nav-bottom,
-body.rdm-ai-active #nav-bottom {
+/* Auto-Hide Menu Bawah Saat Chatbox Muncul & Sebaliknya */
+body.rdm-ai-active .navfloat,
+body.rdm-ai-active .nav-bottom {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -67,75 +93,34 @@ body.rdm-ai-active #nav-bottom {
   transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s !important;
 }
 
-.nav-bottom,
-#nav-bottom {
+.navfloat,
+.nav-bottom {
   transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
 }
 
-/* 2. Variabel Warna Kotak Obrolan AI (Mode Terang & Gelap) */
+/* 2. Kotak Chat Utama di Pojok Kanan Bawah (Seperti Chat WA Original) */
 #rdmAiBox {
-  --rdm-ai-bg: #ffffff;
-  --rdm-ai-surface: #f8fafc;
-  --rdm-ai-border: rgba(15, 23, 42, 0.12);
-  --rdm-ai-text: #1e293b;
-  --rdm-ai-muted: #64748b;
-  --rdm-ai-header-bg: linear-gradient(135deg, #0a2540 0%, #162564 100%);
-  --rdm-ai-bot-bubble: #f1f5f9;
-  --rdm-ai-bot-text: #0f172a;
-  --rdm-ai-user-bubble: #0a2540;
-  --rdm-ai-user-text: #ffffff;
-  --rdm-ai-accent: #f5c518;
-  --rdm-ai-shadow: 0 18px 45px rgba(8, 15, 48, 0.28);
-}
-
-[data-bs-theme="dark"] #rdmAiBox {
-  --rdm-ai-bg: #0f172a;
-  --rdm-ai-surface: #1e293b;
-  --rdm-ai-border: rgba(255, 255, 255, 0.12);
-  --rdm-ai-text: #f1f5f9;
-  --rdm-ai-muted: #94a3b8;
-  --rdm-ai-header-bg: linear-gradient(135deg, #061326 0%, #0f1d4a 100%);
-  --rdm-ai-bot-bubble: #1e293b;
-  --rdm-ai-bot-text: #f8fafc;
-  --rdm-ai-user-bubble: #2563eb;
-  --rdm-ai-user-text: #ffffff;
-  --rdm-ai-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
-}
-
-/* 3. Kontainer Utama Jendela Chat AI (Muncul di Pojok Kanan Bawah) */
-#rdmAiBox {
+  display: none;
   position: fixed;
   right: 16px;
   bottom: 16px;
   left: auto;
+  transform: none;
+  z-index: 99999;
   width: 380px;
-  max-width: calc(100vw - 32px);
   height: 520px;
+  min-width: 285px;
+  min-height: 350px;
+  max-width: calc(100vw - 32px);
   max-height: calc(100vh - 32px);
-  min-width: 300px;
-  min-height: 360px;
-  background-color: var(--rdm-ai-bg);
-  color: var(--rdm-ai-text);
-  border: 1px solid var(--rdm-ai-border);
-  border-radius: 16px;
-  box-shadow: var(--rdm-ai-shadow);
-  display: flex;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.28);
+  border: 1px solid #e2e8f0;
   flex-direction: column;
   overflow: hidden;
-  z-index: 1055;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform-origin: bottom right;
-  transform: translateY(20px) scale(0.92);
-  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
-}
-
-#rdmAiBox.rdm-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #1e293b;
 }
 
 @media (min-width: 768px) {
@@ -145,462 +130,697 @@ body.rdm-ai-active #nav-bottom {
   }
 }
 
-/* 4. Header Jendela Chat & Efek Hidup Profil Asisten */
+#rdmAiBox.active {
+  display: flex;
+  animation: rdmBoxPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rdmBoxPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rdm-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  cursor: nwse-resize;
+  z-index: 100005;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, rgba(30, 58, 138, 0.45) 50%);
+  border-bottom-right-radius: 18px;
+  transition: background 0.2s ease;
+}
+
+.rdm-resize-handle:hover {
+  background: linear-gradient(135deg, transparent 46%, #f59e0b 46%);
+}
+
+/* 3. Header Chat & Efek Profil Hidup */
 .rdm-ai-header {
-  background: var(--rdm-ai-header-bg);
+  background: linear-gradient(135deg, #0a192f 0%, #1e3a8a 65%, #1d4ed8 100%);
   color: #ffffff;
   padding: 12px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  border-bottom: 2px solid var(--rdm-ai-accent);
+  gap: 8px;
   flex-shrink: 0;
+  cursor: grab;
   user-select: none;
+  touch-action: none;
+  border-bottom: 2px solid rgba(245, 197, 24, 0.45);
 }
 
-.rdm-ai-agent-info {
+.rdm-ai-header:active {
+  cursor: grabbing;
+}
+
+.rdm-ai-profile {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
   cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
 }
 
-.rdm-ai-avatar-wrap {
+.rdm-ai-profile:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.rdm-avatar-wrap {
   position: relative;
-  width: 40px;
-  height: 40px;
   flex-shrink: 0;
+  width: 46px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Cincin aura berputar halus di sekeliling foto asisten */
-.rdm-ai-avatar-wrap::before {
+/* Cincin aura hidup berputar halus */
+.rdm-avatar-wrap::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--rdm-ai-accent), #38bdf8, #10b981, var(--rdm-ai-accent));
-  animation: rdmAvatarAuraSpin 5s linear infinite;
+  background: conic-gradient(from 0deg, #f5c518, #38bdf8, #10b981, #f5c518);
+  animation: rdmAuraSpin 5s linear infinite;
   z-index: 0;
 }
 
-@keyframes rdmAvatarAuraSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.rdm-ai-agent-img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  background-color: #ffffff;
+.rdm-ai-avatar {
   position: relative;
   z-index: 1;
-  animation: rdmAvatarBreathe 3.6s ease-in-out infinite;
-  transition: transform 0.25s ease;
+  width: 41px;
+  height: 41px;
+  object-fit: contain;
+  background: #0f172a;
+  border-radius: 50%;
+  padding: 2px;
+  animation: rdmAvatarBreathe 3.4s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 
-.rdm-ai-agent-info:hover .rdm-ai-agent-img {
-  transform: scale(1.08);
+.rdm-ai-profile:hover .rdm-ai-avatar {
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(245, 197, 24, 0.55);
 }
 
-@keyframes rdmAvatarBreathe {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.03);
-  }
+/* Titik hijau status aktif di pojok bawah avatar */
+.rdm-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 10px;
+  height: 10px;
+  background: #10b981;
+  border: 2px solid #0f172a;
+  border-radius: 50%;
+  z-index: 2;
 }
 
-.rdm-ai-agent-meta {
-  display: flex;
-  flex-direction: column;
+.rdm-profile-dot {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  background: #f59e0b;
+  border: 2px solid #0f172a;
+  border-radius: 50%;
+  z-index: 3;
+  animation: rdmPulseDot 1.5s infinite;
+}
+
+.rdm-profile-dot.show {
+  display: block;
+}
+
+.rdm-ai-meta {
   min-width: 0;
 }
 
-.rdm-ai-agent-name {
-  font-size: 0.94rem;
+.rdm-ai-name {
+  font-size: 14.5px;
   font-weight: 700;
-  line-height: 1.2;
   color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rdm-ai-badge {
+  font-size: 10px;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #0f172a;
+  padding: 1.5px 7px;
+  border-radius: 99px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.rdm-ai-role {
+  font-size: 11.5px;
+  color: #e2e8f0;
+  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.rdm-ai-agent-status {
-  font-size: 0.74rem;
-  color: #cbd5e1;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 2px;
-}
-
-.rdm-ai-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #10b981;
-  display: inline-block;
-  animation: rdmPulseRing 2s infinite;
-}
-
-.rdm-ai-dot.offline {
-  background-color: #f59e0b;
-  animation: none;
-}
-
 .rdm-ai-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
-.rdm-ai-icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.08);
+.rdm-btn-icon {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  line-height: 1.2;
+  transition: all 0.22s ease;
 }
 
-.rdm-ai-icon-btn:hover {
-  background: rgba(245, 197, 24, 0.22);
-  color: var(--rdm-ai-accent);
+.rdm-btn-icon:hover {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+  border-color: #fbbf24;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
 }
 
-/* 5. Area Tampilan Tab (Chat / Profil / Daftar Asisten / Rating) */
-.rdm-ai-view {
-  display: none;
+/* 4. Area Pesan & Input */
+#rdmChatView {
+  display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
 }
 
-.rdm-ai-view.active {
-  display: flex;
-}
-
-/* 6. Area Pesan Obrolan */
-.rdm-ai-messages {
+#rdmAiMessages {
   flex: 1;
-  overflow-y: auto;
   padding: 14px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  scroll-behavior: smooth;
-}
-
-.rdm-ai-messages::-webkit-scrollbar {
-  width: 5px;
-}
-
-.rdm-ai-messages::-webkit-scrollbar-thumb {
-  background-color: rgba(100, 116, 139, 0.35);
-  border-radius: 10px;
+  gap: 12px;
 }
 
 .rdm-msg {
-  max-width: 84%;
-  padding: 9px 13px;
+  padding: 11px 14px;
   border-radius: 14px;
-  font-size: 0.86rem;
-  line-height: 1.55;
+  max-width: 89%;
+  font-size: 13.5px;
+  line-height: 1.62;
   word-wrap: break-word;
-  animation: rdmMsgIn 0.18s ease-out;
+  text-align: left !important;
 }
 
-@keyframes rdmMsgIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.rdm-msg-bot {
+.rdm-msg.bot {
+  background: #ffffff;
+  color: #1e293b;
   align-self: flex-start;
-  background-color: var(--rdm-ai-bot-bubble);
-  color: var(--rdm-ai-bot-text);
+  border: 1px solid #e2e8f0;
   border-bottom-left-radius: 4px;
-  border: 1px solid var(--rdm-ai-border);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
-.rdm-msg-user {
+.rdm-msg.bot p {
+  margin: 0 0 10px 0;
+  text-align: left !important;
+}
+
+.rdm-msg.bot p:last-child {
+  margin-bottom: 0;
+}
+
+.rdm-msg.bot ul,
+.rdm-msg.bot ol {
+  margin: 6px 0 10px 18px;
+  padding: 0;
+  text-align: left !important;
+}
+
+.rdm-msg.bot li {
+  margin-bottom: 7px;
+  text-align: left !important;
+}
+
+.rdm-msg.bot a {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.rdm-msg.bot a:hover {
+  color: #d97706;
+}
+
+.rdm-msg.user {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
   align-self: flex-end;
-  background-color: var(--rdm-ai-user-bubble);
-  color: var(--rdm-ai-user-text);
   border-bottom-right-radius: 4px;
+  text-align: left !important;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.2);
 }
 
-.rdm-msg-time {
-  display: block;
-  font-size: 0.68rem;
-  opacity: 0.65;
-  margin-top: 4px;
-  text-align: right;
+.rdm-close-confirm {
+  background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #f59e0b;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #78350f;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
 }
 
-/* Indikator Mengetik (Typing Dots) agar Asisten Terasa Hidup */
-.rdm-typing-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 2px;
-}
-
-.rdm-typing-dots span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--rdm-ai-muted);
-  animation: rdmTypingBounce 1.2s infinite ease-in-out;
-}
-
-.rdm-typing-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.rdm-typing-dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes rdmTypingBounce {
-  0%, 80%, 100% {
-    transform: translateY(0);
-    opacity: 0.45;
-  }
-  40% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
-}
-
-/* Pertanyaan Cepat (Quick Replies) */
-.rdm-ai-chips {
+.rdm-confirm-btns {
   display: flex;
-  gap: 6px;
-  padding: 8px 12px;
-  overflow-x: auto;
-  background-color: var(--rdm-ai-surface);
-  border-top: 1px solid var(--rdm-ai-border);
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
 }
 
-.rdm-ai-chips::-webkit-scrollbar {
-  height: 3px;
-}
-
-.rdm-chip-btn {
-  white-space: nowrap;
-  font-size: 0.76rem;
-  padding: 5px 11px;
-  border-radius: 50px;
-  border: 1px solid var(--rdm-ai-border);
-  background-color: var(--rdm-ai-bg);
-  color: var(--rdm-ai-text);
+.rdm-btn-sm {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: all 0.22s ease;
 }
 
-.rdm-chip-btn:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+.rdm-btn-sm:hover {
+  transform: translateY(-1.5px);
 }
 
-[data-bs-theme="dark"] .rdm-chip-btn:hover {
-  border-color: var(--rdm-ai-accent);
-  color: var(--rdm-ai-accent);
+.rdm-btn-save {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
 }
 
-/* 7. Kolom Input Pesan */
-.rdm-ai-footer {
-  padding: 10px 12px;
-  background-color: var(--rdm-ai-bg);
-  border-top: 1px solid var(--rdm-ai-border);
+.rdm-btn-clear {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+}
+
+.rdm-btn-rate {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+}
+
+#rdmAiForm {
   display: flex;
-  align-items: center;
+  padding: 10px 18px 10px 10px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.rdm-ai-input {
+#rdmAiInput {
   flex: 1;
-  border: 1px solid var(--rdm-ai-border);
-  background-color: var(--rdm-ai-surface);
-  color: var(--rdm-ai-text);
-  border-radius: 50px;
-  padding: 8px 14px;
-  font-size: 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13.5px;
   outline: none;
-  transition: border-color 0.15s ease;
+  background: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.rdm-ai-input:focus {
-  border-color: #2563eb;
+#rdmAiInput:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 
-.rdm-ai-send-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background-color: #0a2540;
+#rdmAiSend {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
   color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 13.5px;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition: all 0.22s ease;
 }
 
-[data-bs-theme="dark"] .rdm-ai-send-btn {
-  background-color: #2563eb;
+#rdmAiSend:hover {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
-.rdm-ai-send-btn:hover {
-  transform: scale(1.06);
-}
-
-/* 8. Konten Panel Sekunder (Profil Asisten, Ganti Asisten, Rating) */
-.rdm-ai-scroll-panel {
+/* 5. Halaman Profil Asisten & Rating */
+#rdmProfileView {
+  display: none;
+  flex-direction: column;
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  scroll-behavior: smooth;
   padding: 16px;
+  background: #f8fafc;
+  gap: 12px;
+}
+
+#rdmProfileView.active {
+  display: flex;
+}
+
+.rdm-prof-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.rdm-prof-top img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  animation: rdmAvatarBreathe 3.4s ease-in-out infinite;
+}
+
+.rdm-prof-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rdm-prof-sub {
+  font-size: 12px;
+  color: #1d4ed8;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.rdm-prof-hours {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.rdm-prof-card {
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.rdm-prof-card h4 {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rdm-prof-card p {
+  margin: 0;
+  text-align: left;
+  color: #334155;
+}
+
+.rdm-prof-card ul {
+  margin: 4px 0 0 18px;
+  padding: 0;
+  color: #334155;
+}
+
+.rdm-prof-card li {
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+#rdmAiBox .rdm-note-card {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #1e3a8a;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: #475569;
+  text-align: left;
+}
+
+#rdmAiBox .rdm-note-card strong {
+  color: #0f172a;
+  font-size: 12px !important;
+  font-weight: 700;
+}
+
+.rdm-rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.rdm-stars {
+  display: flex;
+  gap: 4px;
+}
+
+.rdm-star-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease;
+}
+
+.rdm-star-btn.active,
+.rdm-star-btn:hover {
+  color: #f59e0b;
+  transform: scale(1.2);
+}
+
+.rdm-score-badge {
+  display: none;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.rdm-score-badge.show {
+  display: inline-block;
+}
+
+.rdm-rate-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  margin-bottom: 8px;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rdm-rate-input:focus {
+  outline: none;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.rdm-submit-rate {
+  width: 100%;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.rdm-submit-rate:hover {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+#rdmReviewsWrap {
+  display: none;
+  margin-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+#rdmReviewsWrap.show {
+  display: block;
+}
+
+.rdm-reviews-list {
+  max-height: 150px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding-right: 4px;
 }
 
-.rdm-profile-card {
-  background-color: var(--rdm-ai-surface);
-  border: 1px solid var(--rdm-ai-border);
-  border-radius: 12px;
-  padding: 14px;
-  text-align: center;
+.rdm-reviews-list::-webkit-scrollbar,
+#rdmProfileView::-webkit-scrollbar,
+#rdmAiMessages::-webkit-scrollbar {
+  width: 5px;
 }
 
-.rdm-profile-avatar-ring {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  margin: 0 auto 10px;
+.rdm-reviews-list::-webkit-scrollbar-thumb,
+#rdmProfileView::-webkit-scrollbar-thumb,
+#rdmAiMessages::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 99px;
+}
+
+.rdm-rev-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.rdm-rev-head {
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.rdm-profile-avatar-ring::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--rdm-ai-accent), #2563eb, #10b981, var(--rdm-ai-accent));
-  animation: rdmAvatarAuraSpin 6s linear infinite;
-}
-
-.rdm-profile-avatar {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  object-fit: cover;
-  background-color: #ffffff;
-  position: relative;
-  z-index: 1;
-  animation: rdmAvatarBreathe 3.6s ease-in-out infinite;
-}
-
-.rdm-profile-badge {
-  display: inline-block;
-  font-size: 0.72rem;
+  justify-content: space-between;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 50px;
-  background-color: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
-  margin-bottom: 8px;
+  color: #0f172a;
+  margin-bottom: 3px;
 }
 
-[data-bs-theme="dark"] .rdm-profile-badge {
-  background-color: rgba(245, 197, 24, 0.16);
-  color: var(--rdm-ai-accent);
+.rdm-rev-text {
+  color: #475569;
+  line-height: 1.45;
 }
 
-.rdm-info-box {
-  background-color: var(--rdm-ai-surface);
-  border: 1px solid var(--rdm-ai-border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 0.82rem;
-  line-height: 1.55;
-}
-
-.rdm-info-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--rdm-ai-muted);
-  margin-bottom: 4px;
-}
-
-.rdm-agent-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--rdm-ai-border);
-  background-color: var(--rdm-ai-surface);
+.rdm-back-chat {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  color: #0f172a;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  text-align: left;
-  width: 100%;
-  color: var(--rdm-ai-text);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  text-align: center;
+  transition: all 0.2s ease;
 }
 
-.rdm-agent-card:hover {
-  border-color: #2563eb;
+.rdm-back-chat:hover {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
-.rdm-agent-card.selected {
-  border-color: var(--rdm-ai-accent);
-  box-shadow: 0 0 0 1px var(--rdm-ai-accent);
+/* 6. Dukungan Mode Gelap (Dark Mode) */
+[data-bs-theme="dark"] #rdmAiBox {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
 }
 
-.rdm-star-row {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  font-size: 1.5rem;
-  cursor: pointer;
+[data-bs-theme="dark"] #rdmAiMessages,
+[data-bs-theme="dark"] #rdmProfileView {
+  background: #0f172a;
+}
+
+[data-bs-theme="dark"] .rdm-msg.bot,
+[data-bs-theme="dark"] .rdm-prof-top,
+[data-bs-theme="dark"] .rdm-prof-card,
+[data-bs-theme="dark"] #rdmAiForm {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-bs-theme="dark"] .rdm-prof-title,
+[data-bs-theme="dark"] .rdm-prof-card h4,
+[data-bs-theme="dark"] #rdmAiBox .rdm-note-card strong {
+  color: #f8fafc;
+}
+
+[data-bs-theme="dark"] .rdm-prof-card p,
+[data-bs-theme="dark"] .rdm-prof-card li,
+[data-bs-theme="dark"] #rdmAiBox .rdm-note-card {
   color: #cbd5e1;
 }
 
-.rdm-star-row span.active {
-  color: #f59e0b;
+[data-bs-theme="dark"] #rdmAiBox .rdm-note-card {
+  background: #1e293b;
+  border-color: #334155;
+  border-left-color: #3b82f6;
+}
+
+[data-bs-theme="dark"] #rdmAiInput,
+[data-bs-theme="dark"] .rdm-rate-input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+@media (max-width: 480px) {
+  #rdmAiBox {
+    right: 3vw;
+    bottom: 14px;
+    width: 94vw;
+    height: 76vh;
+  }
+  .rdm-ai-role {
+    max-width: 140px;
+  }
 }
