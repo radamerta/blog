@@ -63,7 +63,7 @@ body > #rdmAiTrigger {
   display: none !important;
 }
 
-/* 3. Auto-Hide Menu Bawah Saat Chatbox Muncul & Sebaliknya */
+/* 3. Auto-Hide Menu Bawah & Floating Back-to-Top Saat Chatbox Muncul */
 body.rdm-ai-active #navfloat,
 body.rdm-ai-active .navfloat {
   opacity: 0 !important;
@@ -71,6 +71,13 @@ body.rdm-ai-active .navfloat {
   pointer-events: none !important;
   transform: translate(-50%, 120%) !important;
   transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s !important;
+}
+
+body.rdm-ai-active .rm-floating-top,
+body.rdm-ai-active .i-top {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 #navfloat,
