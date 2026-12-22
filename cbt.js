@@ -1,5 +1,3 @@
-# app.js - Logika Aplikasi CBT Radamerta
-
 /**
  * =========================================================================
  * APLIKASI CBT RADAMERTA.ID (FRONTEND LOGIC - app.js)
