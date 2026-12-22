@@ -1,22 +1,23 @@
 /**
  * =========================================================================
- * APLIKASI CBT RADAMERTA.ID (FRONTEND LOGIC - app.js)
+ * APLIKASI CBT RADAMERTA.ID (FRONTEND LOGIC - cbt.js v2.1)
  * Menghubungkan HTML/CSS GitHub Pages dengan Google Sign-In & Apps Script
+ * Menyatu langsung di dalam halaman statis Blogger (/p/cbt.html) tanpa iframe
  * =========================================================================
  */
 const CONFIG = {
-  // Google Client ID milik Anda dari Google Cloud Console
+  // Google Client ID dari Google Cloud Console (Project: CBT Radamerta)
   GOOGLE_CLIENT_ID: '375396764906-n73ghtgnsflth5b8vrlbltbiial8tv7o.apps.googleusercontent.com',
 
-  // Ganti dengan URL Web App (/exec) dari Google Apps Script pada tahap berikutnya
-  APPS_SCRIPT_URL: 'TEMPEL_URL_WEB_APP_APPS_SCRIPT_DI_SINI',
+  // URL Web App (/exec) dari Google Apps Script
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzuPWGq9IHHGvh4Cxq0h2AsaeNS_0Pr8v6y_Wu1Ue_24_BSkwEXohmUqvpnLto9sbC2Ew/exec',
 
   // URL Blog Radamerta untuk menarik artikel label 'cbtcpns'
   BLOG_URL: 'https://www.radamerta.id',
   BLOG_LABEL: 'cbtcpns',
 
-  // Avatar default jika akun Google peserta tidak memiliki foto profil
-  DEFAULT_LOGO: 'https://placehold.co/96x96/1d7dfa/ffffff?text=R'
+  // Avatar & Logo default resmi Radamerta jika akun Google tidak memiliki foto profil
+  DEFAULT_LOGO: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgjPXv4L_mq0Q42zRIKibVggBEbkeKJ9-inFX57gWFsFdYQ6MgWzLi2bNoGd2vDhKGo7mIoPoh8doVdfFyhZLTfeUNlf1WImwh7bFa1rYhlRmr2OB3yfiDM1qHLO0vO3a56qGqf_I8NmGc-vntCArhaUliOY8mUMxvF7iJwrpr6RvbrNA/s1600/android-chrome-192x192.png'
 };
 // =========================================================================// STATE GLOBAL APLIKASI// =========================================================================const STATE = {
   user: null,               // { email, nama, foto, tglDaftar, tier }
@@ -41,7 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
   bindUIEvents();
   initGoogleSignIn();
   checkSavedSession();
-  setupIframeAutoResize();
 });
 // Menampilkan tanggal hari ini & sapaan waktu otomatis (Asia/Jakarta)function setDynamicIndonesianDate() {
   const now = new Date();
@@ -106,7 +106,7 @@ async function handleGoogleCredentialResponse(response) {
       statusBox.textContent = res.message || 'Gagal memverifikasi akun Google.';
     }
   } catch (err) {
-    statusBox.textContent = 'Koneksi ke server gagal. Pastikan URL Apps Script sudah benar.';
+    statusBox.textContent = 'Koneksi ke server gagal. Periksa koneksi internet atau deployment Apps Script.';
   }
 }
 // Mengecek apakah pengguna sudah login sebelumnya & apakah ada ujian yang belum selesaiasync function checkSavedSession() {
@@ -123,25 +123,34 @@ async function handleGoogleCredentialResponse(response) {
     switchMainView('view-landing');
   }
 }
-// =========================================================================// 3. NAVIGASI UTAMA & SIDEBAR COLLAPSIBLE// =========================================================================function switchMainView(viewId) {
-  document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+// =========================================================================// 3. NAVIGASI UTAMA & SIDEBAR COLLAPSIBLE// =========================================================================function scrollToCbtTop() {
+  const rootEl = document.getElementById('radamerta-cbt-root');
+  if (rootEl) {
+    const topPos = rootEl.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+function switchMainView(viewId) {
+  document.querySelectorAll('#radamerta-cbt-root .app-view').forEach(el => el.classList.add('hidden'));
   const target = document.getElementById(viewId);
   if (target) target.classList.remove('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  notifyParentHeight();
+  scrollToCbtTop();
 }
 function switchSubPage(pageId) {
-  document.querySelectorAll('.app-page').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('#radamerta-cbt-root .app-page').forEach(el => el.classList.add('hidden'));
   const target = document.getElementById(pageId);
   if (target) target.classList.remove('hidden');
 
   // Tandai menu aktif di sidebar
-  document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
+  document.querySelectorAll('#radamerta-cbt-root .sidebar-nav .nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.target === pageId);
   });
 
   // Tutup drawer mobile jika terbuka
-  document.getElementById('app-sidebar').classList.remove('mobile-open');
+  const sidebar = document.getElementById('app-sidebar');
+  if (sidebar) sidebar.classList.remove('mobile-open');
 
   // Muat konten spesifik saat sub-halaman dibuka
   if (pageId === 'page-informasi') {
@@ -150,12 +159,11 @@ function switchSubPage(pageId) {
     renderRankingTables();
   }
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  notifyParentHeight();
+  scrollToCbtTop();
 }
 function bindUIEvents() {
   // Semua tombol ajakan di Landing Page menuju Halaman Login Split-Screen
-  document.querySelectorAll('.btn-go-login').forEach(btn => {
+  document.querySelectorAll('#radamerta-cbt-root .btn-go-login').forEach(btn => {
     btn.addEventListener('click', () => switchMainView('view-login'));
   });
 
@@ -166,7 +174,7 @@ function bindUIEvents() {
   }
 
   // Accordion FAQ pada Landing Page (Pola Eduzaid)
-  document.querySelectorAll('[data-faq-toggle]').forEach(btn => {
+  document.querySelectorAll('#radamerta-cbt-root [data-faq-toggle]').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.faqToggle;
       const body = document.getElementById(targetId);
@@ -185,7 +193,6 @@ function bindUIEvents() {
         btn.setAttribute('aria-expanded', 'true');
         body.classList.add('show');
       }
-      notifyParentHeight();
     });
   });
 
@@ -195,8 +202,9 @@ function bindUIEvents() {
   if (btnToggleSidebar && sidebar) {
     btnToggleSidebar.addEventListener('click', () => {
       sidebar.classList.toggle('collapsed');
-      btnToggleSidebar.innerHTML = sidebar.classList.contains('collapsed') ? '&raquo;' : '&laquo;';
-      notifyParentHeight();
+      const isCollapsed = sidebar.classList.contains('collapsed');
+      btnToggleSidebar.innerHTML = isCollapsed ? '&raquo;' : '&laquo;';
+      btnToggleSidebar.setAttribute('aria-expanded', String(!isCollapsed));
     });
   }
 
@@ -209,28 +217,26 @@ function bindUIEvents() {
   }
 
   // Navigasi Menu Sidebar
-  document.querySelectorAll('.sidebar-nav .nav-item[data-target]').forEach(btn => {
+  document.querySelectorAll('#radamerta-cbt-root .sidebar-nav .nav-item[data-target]').forEach(btn => {
     btn.addEventListener('click', () => switchSubPage(btn.dataset.target));
   });
 
   // Dropdown Sidebar (Latihan Soal & Latihan Pilihan)
-  document.querySelectorAll('.nav-dropdown-btn').forEach(btn => {
+  document.querySelectorAll('#radamerta-cbt-root .nav-dropdown-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const subId = btn.dataset.dropdown;
       const submenu = document.getElementById(subId);
-      if (submenu) submenu.classList.toggle('open');
-      notifyParentHeight();
+      if (submenu) {
+        const isOpen = submenu.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+      }
     });
   });
 
-  // Tombol navigasi internal umum (data-nav & mini profil)
-  document.querySelectorAll('[data-nav]').forEach(btn => {
+  // Tombol navigasi internal umum (data-nav)
+  document.querySelectorAll('#radamerta-cbt-root [data-nav]').forEach(btn => {
     btn.addEventListener('click', () => switchSubPage(btn.dataset.nav));
   });
-  const miniProf = document.querySelector('.user-mini-profile');
-  if (miniProf) {
-    miniProf.addEventListener('click', () => switchSubPage('page-profil'));
-  }
 
   // Tombol Mulai Latihan cepat di Dashboard
   const btnDashStart = document.getElementById('btn-dash-start');
@@ -260,7 +266,11 @@ function bindUIEvents() {
     btnResume.addEventListener('click', () => resumeActiveExam());
   }
 
-  // Tombol di Layar Ujian CAT
+  // Tombol di Layar Ujian CAT (Sebelumnya, Simpan & Lanjutkan, Lewatkan, Dashboard, Selesai)
+  const btnCatPrev = document.getElementById('btn-cat-prev');
+  if (btnCatPrev) {
+    btnCatPrev.addEventListener('click', () => handlePrevQuestion());
+  }
   document.getElementById('btn-cat-save-next').addEventListener('click', () => handleSaveAndNext());
   document.getElementById('btn-cat-skip').addEventListener('click', () => handleSkipQuestion());
   document.getElementById('btn-cat-back-dash').addEventListener('click', () => confirmBackToDashboard());
@@ -268,7 +278,7 @@ function bindUIEvents() {
 
   // Tombol di Halaman Hasil & Pembahasan
   document.getElementById('btn-open-pembahasan-all').addEventListener('click', () => openPembahasanView('ALL'));
-  document.querySelectorAll('.pmb-filter-tabs .tab-btn').forEach(tab => {
+  document.querySelectorAll('#radamerta-cbt-root .pmb-filter-tabs .tab-btn').forEach(tab => {
     tab.addEventListener('click', (e) => {
       e.preventDefault();
       openPembahasanView(tab.dataset.subtest);
@@ -322,15 +332,21 @@ function bindUIEvents() {
 }
 function renderUserProfile() {
   if (!STATE.user) return;
-  const avatarUrl = STATE.user.foto ? STATE.user.foto : CONFIG.DEFAULT_LOGO;
+  const avatarUrl = STATE.user.foto && STATE.user.foto.trim() !== '' ? STATE.user.foto : CONFIG.DEFAULT_LOGO;
   const namaDepan = STATE.user.nama.split(' ')[0];
 
-  document.getElementById('topbar-avatar').src = avatarUrl;
+  const topbarImg = document.getElementById('topbar-avatar');
+  topbarImg.src = avatarUrl;
+  topbarImg.onerror = () => { topbarImg.src = CONFIG.DEFAULT_LOGO; };
+
   document.getElementById('topbar-username').textContent = namaDepan;
   document.getElementById('dash-greeting').textContent = `${getGreetingByHour()}, ${STATE.user.nama}!`;
 
   // Halaman Profil
-  document.getElementById('prof-avatar-img').src = avatarUrl;
+  const profImg = document.getElementById('prof-avatar-img');
+  profImg.src = avatarUrl;
+  profImg.onerror = () => { profImg.src = CONFIG.DEFAULT_LOGO; };
+
   document.getElementById('prof-name').textContent = STATE.user.nama;
   document.getElementById('prof-email').textContent = STATE.user.email;
   document.getElementById('prof-joined').textContent = STATE.user.tglDaftar || '-';
@@ -467,7 +483,6 @@ function renderDashboardPackages() {
 
   tbodyHigh.innerHTML = buildRows(sortedHigh);
   tbodyLow.innerHTML = buildRows(sortedLow);
-  notifyParentHeight();
 }
 // =========================================================================// 6. DETAIL PAKET ("Siap mengerjakan?") & VALIDASI KUOTA 2X/HARI// =========================================================================function openPackageDetail(idPaket) {
   const pkt = STATE.paketList.find(p => String(p.idPaket) === String(idPaket));
@@ -487,7 +502,10 @@ function renderDashboardPackages() {
   document.getElementById('detail-jumlah-soal').textContent = pkt.jumlahSoal || 'Sesuai Paket';
 
   // Identitas Peserta
-  document.getElementById('detail-user-avatar').src = STATE.user.foto || CONFIG.DEFAULT_LOGO;
+  const detailAvatar = document.getElementById('detail-user-avatar');
+  detailAvatar.src = STATE.user.foto && STATE.user.foto.trim() !== '' ? STATE.user.foto : CONFIG.DEFAULT_LOGO;
+  detailAvatar.onerror = () => { detailAvatar.src = CONFIG.DEFAULT_LOGO; };
+
   document.getElementById('detail-user-name').textContent = STATE.user.nama;
   document.getElementById('detail-user-email').textContent = STATE.user.email;
 
@@ -665,6 +683,12 @@ function renderCatCurrentQuestion() {
   document.getElementById('cat-answered-count').textContent = `${terjawabCount} / ${totalSoal}`;
   document.getElementById('cat-progress-fill').style.width = `${Math.round((terjawabCount / totalSoal) * 100)}%`;
 
+  // Atur status tombol Sebelumnya (disabled jika di nomor pertama)
+  const btnPrev = document.getElementById('btn-cat-prev');
+  if (btnPrev) {
+    btnPrev.disabled = exam.currentIndex === 0;
+  }
+
   const subtestNames = {
     TWK: 'Tes Wawasan Kebangsaan (TWK)',
     TIU: 'Tes Intelegensia Umum (TIU)',
@@ -705,8 +729,6 @@ function renderCatCurrentQuestion() {
     btn.classList.toggle('active', idx === exam.currentIndex);
     btn.classList.toggle('answered', Boolean(exam.jawaban[noSoal]));
   });
-
-  notifyParentHeight();
 }
 function selectCatOption(huruf) {
   const exam = STATE.activeExam;
@@ -714,6 +736,14 @@ function selectCatOption(huruf) {
   exam.jawaban[soal.no] = huruf;
   saveActiveExamToStorage();
   renderCatCurrentQuestion();
+}
+function handlePrevQuestion() {
+  const exam = STATE.activeExam;
+  if (exam.currentIndex > 0) {
+    exam.currentIndex--;
+    saveActiveExamToStorage();
+    renderCatCurrentQuestion();
+  }
 }
 function handleSaveAndNext() {
   const exam = STATE.activeExam;
@@ -971,8 +1001,10 @@ function renderResultEvaluationPage(ringkasan, judulPaket, idPaket, tanggalText)
   STATE.pembahasanFilter = subtestFilter || 'ALL';
   STATE.pembahasanIndex = 0;
 
-  document.querySelectorAll('.pmb-filter-tabs .tab-btn').forEach(tab => {
-    tab.classList.toggle('active', tab.dataset.subtest === STATE.pembahasanFilter);
+  document.querySelectorAll('#radamerta-cbt-root .pmb-filter-tabs .tab-btn').forEach(tab => {
+    const isActive = tab.dataset.subtest === STATE.pembahasanFilter;
+    tab.classList.toggle('active', isActive);
+    tab.setAttribute('aria-selected', String(isActive));
   });
 
   switchSubPage('page-pembahasan');
@@ -1066,7 +1098,6 @@ function renderPembahasanContent() {
   }).join('');
 
   document.getElementById('pmb-explanation-body').textContent = activeItem.pembahasan || 'Pembahasan belum tersedia untuk soal ini.';
-  notifyParentHeight();
 }
 function selectPembahasanIndex(idx) {
   STATE.pembahasanIndex = idx;
@@ -1111,7 +1142,6 @@ function loadBloggerInfoArticles() {
         </article>
       `;
     }).join('');
-    notifyParentHeight();
   };
 
   const script = document.createElement('script');
@@ -1121,7 +1151,7 @@ function loadBloggerInfoArticles() {
   };
   document.body.appendChild(script);
 }
-// =========================================================================// 11. HELPER KOMUNIKASI APPS SCRIPT, MODAL, LOADER & AUTO-RESIZE IFRAME// =========================================================================async function callAppsScript(payload) {
+// =========================================================================// 11. HELPER KOMUNIKASI APPS SCRIPT, MODAL & LOADER// =========================================================================async function callAppsScript(payload) {
   const response = await fetch(CONFIG.APPS_SCRIPT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1165,15 +1195,3 @@ function maskEmail(email) {
   const [user, domain] = email.split('@');
   return user.slice(0, 3) + '***@' + domain;
 }
-// Kirim tinggi dokumen ke halaman Blogger induk agar iframe otomatis menyesuaikan tinggifunction setupIframeAutoResize() {
-  window.addEventListener('resize', notifyParentHeight);
-  setInterval(notifyParentHeight, 1000);
-}
-function notifyParentHeight() {
-  if (window.parent && window.parent !== window) {
-    const height = document.documentElement.scrollHeight;
-    window.parent.postMessage({ type: 'RADAMERTA_CBT_RESIZE', height: height }, '*');
-  }
-}
-
-
